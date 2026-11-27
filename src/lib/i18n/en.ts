@@ -151,6 +151,9 @@ export default {
 	'devices.ipConfirm': 'The address is currently assigned to {device}. Saving will swap the addresses of both devices and both will need to reconnect. Continue?',
 	'devices.neverExpireTitle': 'Never Expire',
 	'devices.neverExpireConfirm': 'Never expire {name}? Confirm ',
+	'devices.setExpiryTitle': 'Set expiry time',
+	'devices.setExpiryConfirm': 'Set expiry for {name}? Confirm ',
+	'devices.setExpiryInvalid': 'Please choose a valid future expiry time',
 
 	// Devices - pending auth requests
 	'devices.pendingRequests': 'Pending Login Requests',

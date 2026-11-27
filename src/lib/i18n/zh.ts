@@ -155,6 +155,9 @@ const zh: Record<Key, string> = {
 	'devices.ipConfirm': '该地址当前已分配给 {device}。保存后将交换两个设备的地址，且两个设备都需要重新连接。继续？',
 	'devices.neverExpireTitle': '永不过期',
 	'devices.neverExpireConfirm': '设置 {name} 永不过期？确认 ',
+	'devices.setExpiryTitle': '设置过期时间',
+	'devices.setExpiryConfirm': '设置 {name} 的过期时间？确认 ',
+	'devices.setExpiryInvalid': '请选择有效的未来过期时间',
 
 	// Devices - pending auth requests
 	'devices.pendingRequests': '待处理登录请求',

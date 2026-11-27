@@ -84,6 +84,9 @@
 	}
 
 	export async function updateTags(deviceID: string, tags: string[]): Promise<any> {
+		if (tags.length === 0) {
+			throw translate('common.addAnotherTagFirst');
+		}
 		return apiFetch('POST', `/api/v1/node/${deviceID}/tags`, {
 			tags: tags
 		});
@@ -162,10 +165,15 @@
 		return apiFetch('DELETE', `/api/v1/node/${deviceID}`);
 	}
 
-	export async function expireDevice(deviceID: string, disableExpiry: boolean): Promise<any> {
-		return apiFetch('POST', `/api/v1/node/${deviceID}/expire`, {
-			disableExpiry: disableExpiry
-		});
+	export async function expireDevice(deviceID: string, mode: 'never' | 'custom' = 'never', expiry?: string): Promise<any> {
+		if (mode === 'custom') {
+			const expiryTime = expiry ? new Date(expiry).getTime() : Number.NaN;
+			if (Number.isNaN(expiryTime) || expiryTime <= Date.now()) {
+				throw translate('devices.setExpiryInvalid');
+			}
+		}
+		const body = mode === 'custom' ? { expiry: expiry } : { disableExpiry: true };
+		return apiFetch('POST', `/api/v1/node/${deviceID}/expire`, body);
 	}
 
 	export async function deleteAPIKey(prefix: string): Promise<any> {
