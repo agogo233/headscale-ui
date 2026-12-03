@@ -28,6 +28,10 @@ jobs:
       - name: use LOWER
         run: echo ${{ steps.var.outputs.lower }}
 
+      - name: Set CONTAINER_NAME
+        run: |
+          echo "CONTAINER_NAME=$(echo "${{ github.event.repository.name }}" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
       - name: Variable Gathering
         id: gathervars
         run: |
@@ -73,6 +77,14 @@ jobs:
             ghcr.io/${{ steps.var.outputs.lower }}:beta
           platforms: linux/amd64   
           push: true
+
+      - name: 清理未打标签的旧镜像版本
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ env.CONTAINER_NAME }}
+          package-type: "container"
+          min-versions-to-keep: 3
+          delete-only-untagged-versions: "true"
 
 #,linux/arm/v7,linux/arm64/v8 #${{ env.TAGS }}
       # - name: Extract build out of docker image
