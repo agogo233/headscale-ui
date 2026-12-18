@@ -162,9 +162,7 @@ const zh: Record<Key, string> = {
 	// Devices - pending auth requests
 	'devices.pendingRequests': '待处理登录请求',
 	'devices.pendingCount': '（{count}）',
-	'devices.loadingRequests': '正在加载待处理请求...',
 	'devices.loadFailed': '无法加载待处理登录请求。',
-	'devices.noRequests': '没有待处理的登录请求。',
 	'devices.unknownHost': '未知主机',
 	'devices.authUser': '用户：{name}',
 	'devices.authRoutes': '路由：{routes}',
@@ -226,7 +224,28 @@ const zh: Record<Key, string> = {
 	'groups.reload': '重新加载',
 	'groups.syntaxValid': '策略语法正确',
 	'groups.validationFailed': '策略验证失败：{error}',
-	'groups.updatedSuccessfully': '策略更新成功'
+	'groups.updatedSuccessfully': '策略更新成功',
+	'groups.unsavedConfirm': '有未保存的修改，重新加载将丢弃这些修改，是否继续？',
+
+	// Errors page
+	'error.title': '出错了',
+	'error.backHome': '返回首页',
+
+	// Pagination
+	'common.pagination': '分页',
+	'common.prev': '上一页',
+	'common.next': '下一页',
+	'common.expand': '展开/收起详情',
+
+	// Confirmations
+	'users.userHasDevices': '无法删除 {name}：该用户名下仍有 {count} 台设备，请先移动或删除这些设备。',
+	'users.expireKey': '作废密钥',
+	'users.expireKeyConfirm': '作废预认证密钥 {name}？作废后将无法继续使用。',
+	'settings.expireConfirm': '作废以 {prefix} 开头的 API 密钥？使用该密钥的客户端将停止工作。',
+	'settings.clearConfirm': '将清空本浏览器保存的 Headscale URL 与 API 密钥，是否继续？',
+	'settings.rolloverConfirm': '将创建新的 90 天 API 密钥并作废当前密钥，新密钥会自动保存，是否继续？',
+	'settings.rolloverNoMatch': '服务器上找不到当前保存的 API 密钥，可能已被轮换或删除。',
+	'settings.keyExpired': 'API 密钥已过期'
 };
 
 export default zh;

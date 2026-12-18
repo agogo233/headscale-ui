@@ -7,10 +7,12 @@
 
 	export let device = new Device();
 	let deviceMoving = false;
+	let busy = false;
 	$: isTagged = (device.tags?.length ?? 0) > 0;
 	let selectedUser = device.user?.id;
 
 	function moveDeviceAction() {
+		busy = true;
 		moveDevice(device.id, selectedUser)
 			.then((response) => {
 				deviceMoving = false;
@@ -19,6 +21,9 @@
 			})
 			.catch((error) => {
 				$alertStore = error;
+			})
+			.finally(() => {
+				busy = false;
 			});
 	}
 </script>
@@ -47,7 +52,7 @@
 				{/each}
 			</select>
 			<!-- edit accept symbol -->
-			<button in:fade|global class=""
+			<button in:fade|global class="" disabled={busy}
 				><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
 				</svg></button

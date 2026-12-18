@@ -11,13 +11,18 @@
 	import SortDevices from '$lib/devices/SortDevices.svelte';
 	import EmptyState from '$lib/common/EmptyState.svelte';
 	import SkeletonCard from '$lib/common/SkeletonCard.svelte';
-	import { onMount } from 'svelte';
+	import Pagination from '$lib/common/Pagination.svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { t, translate } from '$lib/i18n';
 
 	let newDeviceKey = '';
 
 	let newDeviceCardVisible = false;
+
+	// pagination over the filtered device list
+	const PAGE_SIZE = 25;
+	let devicePage = 1;
 
 	//
 	// Component Variables
@@ -26,6 +31,21 @@
 	// let's the page know if it's ready to load
 	let componentLoaded = false;
 	let healthStatus = '';
+
+	// poll interval for refreshing online state and lists while the page is open
+	const REFRESH_INTERVAL = 30000;
+	let refreshTimer: ReturnType<typeof setInterval> | undefined;
+
+	function refreshData() {
+		// skip while the tab is hidden; the data is refreshed on return
+		if (document.visibilityState === 'hidden') {
+			return;
+		}
+		if ($apiTestStore !== 'succeeded') {
+			return;
+		}
+		Promise.allSettled([getUsers(), getDevices()]);
+	}
 
 	// We define the meat of our script in onMount as doing so forces client side rendering.
 	// Doing so also does not perform any actions until components are initialized
@@ -47,9 +67,25 @@
 			.catch(() => {
 				healthStatus = translate('common.unreachable');
 			});
+		// poll for fresh data while the page is open
+		refreshTimer = setInterval(refreshData, REFRESH_INTERVAL);
 		// load the page
 		componentLoaded = true;
 	});
+
+	onDestroy(() => {
+		if (refreshTimer !== undefined) {
+			clearInterval(refreshTimer);
+		}
+	});
+
+	// keep the page in range when filtering or deleting shrinks the list
+	$: {
+		const totalPages = Math.max(1, Math.ceil($deviceFilterStore.length / PAGE_SIZE));
+		if (devicePage > totalPages) {
+			devicePage = totalPages;
+		}
+	}
 </script>
 
 <!-- html -->
@@ -90,14 +126,15 @@
 			{:else if $deviceFilterStore.length === 0}
 				<EmptyState title={$t('common.noMatches')} />
 			{:else}
-				<!-- instantiate device based components -->
+				<!-- instantiate device based components, one page at a time -->
+				{@const filteredDevices = $deviceStore.filter((device) => $deviceFilterStore.includes(device))}
+				{@const pageStart = (devicePage - 1) * PAGE_SIZE}
 				<div class="flex flex-col gap-2">
-					{#each $deviceStore as device (device.id)}
-						{#if $deviceFilterStore.includes(device)}
-							<DeviceCard {device} />
-						{/if}
+					{#each filteredDevices.slice(pageStart, pageStart + PAGE_SIZE) as device (device.id)}
+						<DeviceCard {device} />
 					{/each}
 				</div>
+				<Pagination total={filteredDevices.length} page={devicePage} sliceSize={PAGE_SIZE} on:change={(e) => (devicePage = e.detail)} />
 			{/if}
 		{/if}
 		{#if $apiTestStore === 'failed'}

@@ -6,19 +6,30 @@
 	import { onMount } from 'svelte';
 	import ApiKeyTimeLeft from './ServerSettings/APIKeyTimeLeft.svelte';
 	import RolloverApi from './ServerSettings/RolloverAPI.svelte';
+	import ConfirmDialog from '$lib/common/ConfirmDialog.svelte';
 	import { t } from '$lib/i18n';
 
 	// Server Settings
 	let apiStatus = 'untested';
+	let apiStatusDetail = '';
 	let apiKeyInputState = 'password';
+	let testing = false;
+	let clearConfirmOpen = false;
 
 	function TestServerSettings() {
+		testing = true;
+		apiStatusDetail = '';
 		getAPIKeys()
 			.then(() => {
 				apiStatus = 'succeeded';
 			})
-			.catch(() => {
+			.catch((error) => {
 				apiStatus = 'failed';
+				// surface the concrete reason (401 vs unreachable vs bad URL)
+				apiStatusDetail = error;
+			})
+			.finally(() => {
+				testing = false;
 			});
 	}
 
@@ -26,6 +37,8 @@
 		$URLStore = '';
 		$APIKeyStore = '';
 		apiStatus = 'untested';
+		apiStatusDetail = '';
+		clearConfirmOpen = false;
 	}
 
 	onMount(() => {
@@ -47,11 +60,12 @@
 			{/key}
 		{/if}
 	</label>
-	<div class="flex relative">
-		<input bind:value={$APIKeyStore} {...{ type: apiKeyInputState }} class="form-input" disabled='{apiStatus == 'succeeded'}' required placeholder="******************" />
-		<button
-			type="button"
-			class="absolute right-40"
+	<div class="flex items-center gap-2">
+		<div class="relative grow min-w-0">
+			<input bind:value={$APIKeyStore} {...{ type: apiKeyInputState }} class="form-input" disabled='{apiStatus == 'succeeded'}' required placeholder="******************" />
+			<button
+				type="button"
+				class="absolute right-3 top-1/2 -translate-y-1/2"
 			on:click={() => {
 				apiKeyInputState == 'text' ? (apiKeyInputState = 'password') : (apiKeyInputState = 'text');
 			}}
@@ -69,16 +83,22 @@
 				</svg>
 			{/if}
 		</button>
+		</div>
 		<RolloverApi {apiStatus} />
 	</div>
 	<p class="text-xs text-base-content text-italics mb-8">{$t('settings.apiKeyHint')}</p>
 	{#if apiStatus != 'succeeded'}
-		<button on:click={() => {TestServerSettings()}} class="btn btn-sm btn-secondary capitalize" type="button">{$t('settings.saveApiKey')}</button>
+		<button on:click={() => {TestServerSettings()}} class="btn btn-sm btn-secondary capitalize" type="button" disabled={testing}>{$t('settings.saveApiKey')}</button>
 	{:else}
-		<button on:click={() => {apiStatus = 'untested'}} class="btn btn-sm btn-primary capitalize" type="button">{$t('settings.editApiKey')}</button>
+		<button on:click={() => {apiStatus = 'untested'}} class="btn btn-sm btn-primary capitalize" type="button" disabled={testing}>{$t('settings.editApiKey')}</button>
 	{/if}
-	<button on:click={() => ClearServerSettings()} class="btn btn-sm btn-primary capitalize" type="button">{$t('settings.clearSettings')}</button>
-	<button on:click={() => TestServerSettings()} class="btn btn-sm btn-secondary capitalize" type="button">{$t('settings.testSettings')}</button>
+	<button on:click={() => (clearConfirmOpen = true)} class="btn btn-sm btn-primary capitalize" type="button" disabled={testing}>{$t('settings.clearSettings')}</button>
+	<button on:click={() => TestServerSettings()} class="btn btn-sm btn-secondary capitalize" type="button" disabled={testing}>
+		{#if testing}
+			<span class="loading loading-spinner loading-xs"></span>
+		{/if}
+		{$t('settings.testSettings')}
+	</button>
 	{#if apiStatus === 'succeeded'}
 		<svg in:fly|global={{ x: 10, duration: 600 }} xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline" fill="none" viewBox="0 0 24 24" stroke="green" stroke-width="2">
 			<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -88,5 +108,9 @@
 		<svg in:fly|global={{ x: 10, duration: 600 }} xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline" fill="none" viewBox="0 0 24 24" stroke="red" stroke-width="2">
 			<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
 		</svg>
+		{#if apiStatusDetail}
+			<p class="mt-2 text-sm text-error break-all">{apiStatusDetail}</p>
+		{/if}
 	{/if}
 </form>
+<ConfirmDialog bind:open={clearConfirmOpen} title={$t('settings.clearSettings')} message={$t('settings.clearConfirm')} confirmLabel={$t('settings.clearSettings')} on:confirm={ClearServerSettings} />

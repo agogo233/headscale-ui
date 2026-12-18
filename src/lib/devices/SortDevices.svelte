@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getDevices } from '$lib/common/apiFunctions.svelte';
+	import { resortDevices } from '$lib/common/sorting.svelte';
 	import { deviceSortDirectionStore, deviceSortStore } from '$lib/common/stores.js';
 	import { t } from '$lib/i18n';
 
@@ -9,13 +9,14 @@
 		} else {
 			$deviceSortDirectionStore = 'ascending';
 		}
-		getDevices();
+		resortDevices();
 	}
 </script>
 
 <span class="flex">
 	<button
-		on:keypress on:click={() => {
+		type="button"
+		on:click={() => {
 			sortAction();
 		}}
 		class="mx-1"
@@ -35,8 +36,8 @@
 	</button>
 
 	<span class="btn-group">
-		<button class:btn-active="{$deviceSortStore == 'id'}" on:click="{() => {$deviceSortStore = 'id'; getDevices()}}" class="btn btn-xs">{$t('common.id')}</button>
-		<button class:btn-active="{$deviceSortStore == 'givenName'}" on:click="{() => {$deviceSortStore = 'givenName'; getDevices()}}" class="btn btn-xs capitalize">{$t('devices.sortDeviceName')}</button>
-		<button class:btn-active="{$deviceSortStore == 'lastSeen'}" on:click="{() => {$deviceSortStore = 'lastSeen'; getDevices()}}" class="btn btn-xs capitalize">{$t('common.lastSeen')}</button>
+		<button type="button" class:btn-active="{$deviceSortStore == 'id'}" on:click="{() => {$deviceSortStore = 'id'; resortDevices()}}" class="btn btn-xs">{$t('common.id')}</button>
+		<button type="button" class:btn-active="{$deviceSortStore == 'givenName'}" on:click="{() => {$deviceSortStore = 'givenName'; resortDevices()}}" class="btn btn-xs capitalize">{$t('devices.sortDeviceName')}</button>
+		<button type="button" class:btn-active="{$deviceSortStore == 'lastSeen'}" on:click="{() => {$deviceSortStore = 'lastSeen'; resortDevices()}}" class="btn btn-xs capitalize">{$t('common.lastSeen')}</button>
 	</span>
 </span>

@@ -13,11 +13,13 @@
 	export let newDeviceKey = '';
 	let newDeviceForm: HTMLFormElement;
 	let selectedUser = '';
+	let busy = false;
 
 	const tabs = ['devices.tabDefault', 'devices.tabPreauth', 'devices.tabOidc'] as const;
 	let activeTab = 0;
 
 	function closeModal() {
+		if (busy) return;
 		newDeviceCardVisible = false;
 		newDeviceKey = '';
 	}
@@ -30,6 +32,7 @@
 
 	function newDeviceAction() {
 		if (newDeviceForm.reportValidity()) {
+			busy = true;
 			newDevice(newDeviceKey, selectedUser)
 				.then((response) => {
 					closeModal();
@@ -45,6 +48,9 @@
 				})
 				.catch((error) => {
 					$alertStore = error;
+				})
+				.finally(() => {
+					busy = false;
 				});
 		} else {
 			$alertStore = translate('devices.provideValidKey');
@@ -84,8 +90,13 @@
 							</select>
 						</div>
 						<div class="flex-none pt-6 flex gap-2">
-							<button type="submit" class="btn btn-primary btn-sm capitalize">{$t('common.confirm')}</button>
-							<button type="button" class="btn btn-sm" on:click={closeModal}>{$t('common.cancel')}</button>
+							<button type="submit" class="btn btn-primary btn-sm capitalize" disabled={busy}>
+								{#if busy}
+									<span class="loading loading-spinner loading-xs"></span>
+								{/if}
+								{$t('common.confirm')}
+							</button>
+							<button type="button" class="btn btn-sm" on:click={closeModal} disabled={busy}>{$t('common.cancel')}</button>
 						</div>
 					</form>
 				</div>

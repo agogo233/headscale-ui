@@ -11,6 +11,7 @@
 	import { t, translate } from '$lib/i18n';
 	import { alertStore } from '$lib/common/stores';
 	import { toast } from '$lib/common/toast';
+	import { timeSince as timeSinceShared, formatDateTime } from '$lib/common/time';
 
 	export let device = new Device();
 	let cardExpanded = false;
@@ -48,43 +49,25 @@
 
 	// returns time last seen in human readable format
 	function timeSince(date: Date) {
-		let currentTime = new Date();
-		// gets time difference in seconds
-		let timeDifference = Math.round((currentTime.getTime() - date.getTime()) / 1000);
-		let timeUnit = '';
-
-		if (timeDifference < 60) {
-			timeUnit = translate('common.seconds');
-		} else if (timeDifference < 3600) {
-			timeDifference = Math.floor(timeDifference / 60);
-			if (timeDifference == 1) {
-				timeUnit = translate('common.minute');
-			} else {
-				timeUnit = translate('common.minutes');
-			}
-		} else if (timeDifference < 86400) {
-			timeDifference = Math.floor(timeDifference / (60 * 60));
-			if (timeDifference == 1) {
-				timeUnit = translate('common.hour');
-			} else {
-				timeUnit = translate('common.hours');
-			}
-		} else {
-			timeDifference = Math.floor(timeDifference / (60 * 60 * 24));
-			if (timeDifference == 1) {
-				timeUnit = translate('common.day');
-			} else {
-				timeUnit = translate('common.days');
-			}
-		}
-		return translate('devices.lastSeenAgo', { n: timeDifference, unit: timeUnit });
+		return timeSinceShared(date);
 	}
 </script>
 
 <div class="card-primary bg-base-200">
 	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div on:keypress on:click={() => (cardExpanded = !cardExpanded)} class="flex items-center">
-		<span class="min-w-64 w-1/2 font-bold">
+	<div
+		on:click={() => (cardExpanded = !cardExpanded)}
+		on:keydown={(e) => {
+			if (e.key === 'Enter' || e.key === ' ') {
+				e.preventDefault();
+				cardExpanded = !cardExpanded;
+			}
+		}}
+		role="button"
+		tabindex="0"
+		class="flex flex-wrap items-center gap-y-1"
+	>
+		<span class="min-w-0 flex-1 basis-52 font-bold">
 			{#if cardEditing == false}
 				{#if device.online}
 					<span class="tooltip" data-tip={$t('common.online')}>
@@ -102,11 +85,11 @@
 			{/if}
 			<RenameDevice bind:cardEditing {device} />
 		</span>
-		<div class="grow w-full"><DeviceTags {device} /></div>
-		<div class="grow min-w-fit">
+		<div class="w-full sm:w-auto sm:flex-1"><DeviceTags {device} /></div>
+		<div class="ml-auto min-w-fit">
 			<RemoveDevice {device} />
 			<ExpireDevice {device} />
-			<button type="button">
+			<button type="button" aria-label={$t('common.expand')}>
 				{#if !cardExpanded}
 					<!-- Icon: chevron down -->
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -129,7 +112,7 @@
 					<tbody>
 						<tr>
 							<th>{$t('devices.lastSeen')}</th>
-							<td>{device.lastSeen ? new Date(device.lastSeen) : $t('common.never')}</td>
+							<td>{device.lastSeen ? formatDateTime(device.lastSeen, $t('common.never')) : $t('common.never')}</td>
 						</tr>
 						<tr>
 							<th>{$t('devices.ipAddresses')}</th>
@@ -159,7 +142,7 @@
 						</tr>
 						<tr>
 							<th>{$t('devices.expiry')}</th>
-							<td>{device.expiry ? new Date(device.expiry).toLocaleString() : $t('common.never')}</td>
+							<td>{device.expiry ? formatDateTime(device.expiry, $t('common.never')) : $t('common.never')}</td>
 						</tr>
 						<tr>
 							<th>{$t('devices.registerMethod')}</th>

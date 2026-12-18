@@ -8,15 +8,26 @@
 	export let confirmLabel = '';
 	export let cancelLabel = '';
 	export let dangerous = true;
+	// busy disables the confirm button while the action runs; the caller is
+	// responsible for closing the dialog once the action settles
+	export let busy = false;
+	// confirmDisabled blocks the action outright (e.g. a user that still owns
+	// devices cannot be deleted)
+	export let confirmDisabled = false;
 
 	const dispatch = createEventDispatcher();
 
 	function confirmAction() {
-		open = false;
+		if (busy || confirmDisabled) {
+			return;
+		}
 		dispatch('confirm');
 	}
 
 	function cancelAction() {
+		if (busy) {
+			return;
+		}
 		open = false;
 		dispatch('cancel');
 	}
@@ -37,8 +48,11 @@
 			<h3 class="font-bold text-lg">{title}</h3>
 			<p class="py-4 text-sm {dangerous ? 'text-error' : 'text-base-content'}">{message}</p>
 			<div class="modal-action">
-				<button type="button" class="btn btn-sm" on:click={cancelAction}>{cancelLabel || $t('common.cancel')}</button>
-				<button type="button" class="btn btn-sm {dangerous ? 'btn-error' : 'btn-primary'}" on:click={confirmAction}>
+				<button type="button" class="btn btn-sm" on:click={cancelAction} disabled={busy}>{cancelLabel || $t('common.cancel')}</button>
+				<button type="button" class="btn btn-sm {dangerous ? 'btn-error' : 'btn-primary'}" on:click={confirmAction} disabled={busy || confirmDisabled}>
+					{#if busy}
+						<span class="loading loading-spinner loading-xs"></span>
+					{/if}
 					{confirmLabel || $t('common.confirm')}
 				</button>
 			</div>

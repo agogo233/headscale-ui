@@ -4,10 +4,15 @@
 	import { alertStore, deviceStore } from '$lib/common/stores.js';
 	import { Device } from '$lib/common/classes';
 	import { t, translate } from '$lib/i18n';
+	import ConfirmDialog from '$lib/common/ConfirmDialog.svelte';
 
 	let ipForm: HTMLFormElement;
 	let editIP = false;
 	let newIP = '';
+	let busy = false;
+	// address takeover: the entered IPv4 is used by another device
+	let takeOverOpen = false;
+	let takeOverName = '';
 	export let device = new Device();
 
 	// IPv4_PATTERN limits the input to four dotted octets; the server validates the
@@ -48,20 +53,28 @@
 
 		const other = occupant();
 		if (other) {
-			const deviceName = other.givenName || other.name || `${translate('common.device')} ${other.id}`;
-			if (!window.confirm(translate('devices.ipConfirm', { device: deviceName }))) {
-				return;
-			}
+			takeOverName = other.givenName || other.name || `${translate('common.device')} ${other.id}`;
+			takeOverOpen = true;
+			return;
 		}
 
+		saveIPConfirmed();
+	}
+
+	function saveIPConfirmed() {
+		busy = true;
 		setDeviceIP(device.id, newIP.trim())
 			.then(() => {
 				editIP = false;
+				takeOverOpen = false;
 				// refresh devices after editing
 				getDevices();
 			})
 			.catch((error) => {
 				$alertStore = error;
+			})
+			.finally(() => {
+				busy = false;
 			});
 	}
 </script>
@@ -86,7 +99,7 @@
 			placeholder={$t('devices.ipv4Placeholder')}
 		/>
 		<!-- edit accept symbol -->
-		<button in:fade|global on:click|stopPropagation class=""
+		<button in:fade|global on:click|stopPropagation class="" disabled={busy}
 			><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 				<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
 			</svg></button
@@ -100,3 +113,4 @@
 		<span class="text-xs opacity-60">{$t('devices.mayNeedReconnect')}</span>
 	</form>
 {/if}
+<ConfirmDialog bind:open={takeOverOpen} title={$t('devices.ipAddresses')} message={$t('devices.ipConfirm', { device: takeOverName })} {busy} on:confirm={saveIPConfirmed} />

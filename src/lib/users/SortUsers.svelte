@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getUsers } from '$lib/common/apiFunctions.svelte';
+	import { resortUsers } from '$lib/common/sorting.svelte';
 	import { sortDirectionStore, userSortStore } from '$lib/common/stores.js';
 	import { t } from '$lib/i18n';
 
@@ -9,12 +9,13 @@
 		} else {
 			$sortDirectionStore = 'ascending';
 		}
-		getUsers();
+		resortUsers();
 	}
 </script>
 
 <span class="flex">
 	<button
+		type="button"
 		on:click={() => {
 			sortAction();
 		}}
@@ -35,8 +36,8 @@
 	</button>
 
 	<span class="btn-group">
-		<button class:btn-active="{$userSortStore == 'id'}" on:click="{() => {$userSortStore = 'id'; getUsers()}}" class="btn btn-xs">{$t('common.id')}</button>
-		<button class:btn-active="{$userSortStore == 'name'}" on:click="{() => {$userSortStore = 'name'; getUsers()}}" class="btn btn-xs capitalize">{$t('users.sortUserName')}</button>
-		<button class:btn-active="{$userSortStore == 'createdAt'}" on:click="{() => {$userSortStore = 'createdAt'; getUsers()}}" class="btn btn-xs capitalize">{$t('users.sortCreationDate')}</button>
+		<button type="button" class:btn-active="{$userSortStore == 'id'}" on:click="{() => {$userSortStore = 'id'; resortUsers()}}" class="btn btn-xs">{$t('common.id')}</button>
+		<button type="button" class:btn-active="{$userSortStore == 'name'}" on:click="{() => {$userSortStore = 'name'; resortUsers()}}" class="btn btn-xs capitalize">{$t('users.sortUserName')}</button>
+		<button type="button" class:btn-active="{$userSortStore == 'createdAt'}" on:click="{() => {$userSortStore = 'createdAt'; resortUsers()}}" class="btn btn-xs capitalize">{$t('users.sortCreationDate')}</button>
 	</span>
 </span>

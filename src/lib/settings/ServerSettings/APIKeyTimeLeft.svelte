@@ -40,6 +40,13 @@
 		let currentTime = new Date();
 		// gets time difference in seconds
 		let timeDifferenceDays = Math.round((date.getTime() - currentTime.getTime()) / 1000 / 60 / 60 / 24);
+		if (timeDifferenceDays < 0) {
+			// already expired: warn, but do not show a negative day count
+			toast(translate('settings.keyExpired'), 'error', 8000);
+			timeLeftWarning = true;
+			timeLeftTip = translate('settings.keyExpired');
+			return;
+		}
 		if (timeDifferenceDays < 30) {
 			toast(translate('settings.keyExpiryWarning', { days: timeDifferenceDays }), 'warning', 8000);
 			timeLeftWarning = true;

@@ -158,9 +158,7 @@ export default {
 	// Devices - pending auth requests
 	'devices.pendingRequests': 'Pending Login Requests',
 	'devices.pendingCount': '({count})',
-	'devices.loadingRequests': 'Loading pending requests...',
 	'devices.loadFailed': 'Could not load pending login requests.',
-	'devices.noRequests': 'No pending login requests.',
 	'devices.unknownHost': 'unknown host',
 	'devices.authUser': 'user: {name}',
 	'devices.authRoutes': 'routes: {routes}',
@@ -222,5 +220,26 @@ export default {
 	'groups.reload': 'Reload',
 	'groups.syntaxValid': 'Policy syntax is valid',
 	'groups.validationFailed': 'Policy validation failed: {error}',
-	'groups.updatedSuccessfully': 'Policy updated successfully'
+	'groups.updatedSuccessfully': 'Policy updated successfully',
+	'groups.unsavedConfirm': 'You have unsaved changes. Reloading will discard them. Continue?',
+
+	// Errors page
+	'error.title': 'Something went wrong',
+	'error.backHome': 'Back to home',
+
+	// Pagination
+	'common.pagination': 'Pagination',
+	'common.prev': 'Previous page',
+	'common.next': 'Next page',
+	'common.expand': 'Toggle details',
+
+	// Confirmations
+	'users.userHasDevices': 'Cannot delete {name}: this user still owns {count} device(s). Move or delete them first.',
+	'users.expireKey': 'Expire key',
+	'users.expireKeyConfirm': 'Expire pre-auth key {name}? The key can no longer be used.',
+	'settings.expireConfirm': 'Expire the API key starting with {prefix}? Clients using it will stop working.',
+	'settings.clearConfirm': 'This clears the stored Headscale URL and API key from this browser. Continue?',
+	'settings.rolloverConfirm': 'Create a new 90-day API key and expire the current one? The new key is saved automatically.',
+	'settings.rolloverNoMatch': 'The stored API key was not found on the server; it may already have been rotated or deleted.',
+	'settings.keyExpired': 'The API key has expired'
 } as const;

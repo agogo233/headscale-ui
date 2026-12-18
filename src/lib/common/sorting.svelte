@@ -1,5 +1,20 @@
 <script context="module" lang="ts">
+	import { get } from 'svelte/store';
+	import { deviceStore, userStore } from './stores';
+	import { filterDevices, filterUsers } from './searching.svelte';
 	import type { Device, User } from './classes';
+
+	// resort re-sorts the already loaded lists in place, so sorting never
+	// triggers a network round trip
+	export function resortUsers(): void {
+		userStore.set(sortUsers([...get(userStore)]));
+		filterUsers();
+	}
+
+	export function resortDevices(): void {
+		deviceStore.set(sortDevices([...get(deviceStore)]));
+		filterDevices();
+	}
 
 	export function sortUsers(users: User[]): User[] {
 		let sortKey = localStorage.getItem('headscaleUserSort') || '';

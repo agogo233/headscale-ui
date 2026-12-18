@@ -4,8 +4,10 @@
 	import { fade } from 'svelte/transition';
   	import { alertStore } from '$lib/common/stores';
 	import { t, translate } from '$lib/i18n';
-	let currentTime = new Date();
-	let minDate = new Date(currentTime.setMinutes(currentTime.getMinutes() + 60 - currentTime.getTimezoneOffset())).toISOString().slice(0, 16);
+	import { toLocalInputValue } from '$lib/common/time';
+	// the earliest selectable expiry is one hour from now, as a local
+	// wall-clock string for the datetime-local input
+	let minDate = toLocalInputValue(new Date(Date.now() + 60 * 60 * 1000));
 
 	export let newPreAuthKeyShow = false;
 	export let user = new User();
@@ -13,6 +15,7 @@
 	let expiry = minDate;
 	let reusable = false;
 	let ephemeral = false;
+	let busy = false;
 	// acl tags, added one at a time
 	let newTag = '';
 	/** @type {string[]} */
@@ -73,6 +76,7 @@
 
 	function NewPreAuthKeyAction() {
 		let formattedDate = new Date(expiry).toISOString();
+		busy = true;
 		newPreAuthKey(user.id, formattedDate, reusable, ephemeral, tagList)
 			.then((key) => {
 				createdKey = key;
@@ -82,6 +86,9 @@
 			})
 			.catch((error) => {
 				$alertStore = error;
+			})
+			.finally(() => {
+				busy = false;
 			});
 	}
 
@@ -112,7 +119,7 @@
 			<tbody>
 				<tr>
 					<th>{$t('users.expiry')}</th>
-					<td><input bind:value={expiry} class="border rounded px-2" type="datetime-local" required min={minDate} /><br /></td>
+					<td><input bind:value={expiry} class="border rounded px-2" type="datetime-local" required min={minDate} disabled={busy} /><br /></td>
 				</tr>
 				<tr>
 					<th>{$t('users.reusable')}</th>
@@ -160,7 +167,7 @@
 				</tr>
 			</tbody>
 		</table>
-		<button class="btn btn-sm m-3 btn-primary capitalize">{$t('users.createPreauthKey')}</button>
+		<button class="btn btn-sm m-3 btn-primary capitalize" type="submit" disabled={busy}>{$t('users.createPreauthKey')}</button>
 		<button
 			on:click={() => {
 				newPreAuthKeyShow = false;

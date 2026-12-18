@@ -1,7 +1,7 @@
 <!-- typescript -->
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { getUsers } from '$lib/common/apiFunctions.svelte';
+	import { getDevices, getUsers } from '$lib/common/apiFunctions.svelte';
 	import { apiTestStore, userFilterStore, userStore } from '$lib/common/stores';
 	import CreateUser from '$lib/users/CreateUser.svelte';
 	import SearchUsers from '$lib/users/SearchUsers.svelte';
@@ -9,6 +9,7 @@
 	import UserCard from '$lib/users/UserCard.svelte';
 	import EmptyState from '$lib/common/EmptyState.svelte';
 	import SkeletonCard from '$lib/common/SkeletonCard.svelte';
+	import Pagination from '$lib/common/Pagination.svelte';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { t } from '$lib/i18n';
@@ -18,6 +19,10 @@
 	//
 	// whether the new card html element is visible
 	let newUserCardVisible = false;
+
+	// pagination over the filtered user list
+	const PAGE_SIZE = 25;
+	let userPage = 1;
 
 	// let's the page know if it's ready to load
 	let componentLoaded = false;
@@ -30,9 +35,20 @@
 			() => apiTestStore.set('succeeded'),
 			() => apiTestStore.set('failed')
 		);
+		// the device list powers the "user still owns devices" precheck in
+		// the delete dialog; failure here is non-fatal for the page
+		getDevices().catch(() => {});
 		// load the page
 		componentLoaded = true;
 	});
+
+	// keep the page in range when filtering or deleting shrinks the list
+	$: {
+		const totalPages = Math.max(1, Math.ceil($userFilterStore.length / PAGE_SIZE));
+		if (userPage > totalPages) {
+			userPage = totalPages;
+		}
+	}
 </script>
 
 <!-- html -->
@@ -65,14 +81,15 @@
 			{:else if $userFilterStore.length === 0}
 				<EmptyState title={$t('common.noMatches')} />
 			{:else}
-				<!-- instantiate user based components -->
+				<!-- instantiate user based components, one page at a time -->
+				{@const filteredUsers = $userStore.filter((user) => $userFilterStore.includes(user))}
+				{@const pageStart = (userPage - 1) * PAGE_SIZE}
 				<div class="flex flex-col gap-2">
-					{#each $userStore as user (user.id)}
-						{#if $userFilterStore.includes(user)}
-							<UserCard {user} />
-						{/if}
+					{#each filteredUsers.slice(pageStart, pageStart + PAGE_SIZE) as user (user.id)}
+						<UserCard {user} />
 					{/each}
 				</div>
+				<Pagination total={filteredUsers.length} page={userPage} sliceSize={PAGE_SIZE} on:change={(e) => (userPage = e.detail)} />
 			{/if}
 		{/if}
 		{#if $apiTestStore === 'failed'}

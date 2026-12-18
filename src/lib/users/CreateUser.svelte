@@ -9,8 +9,10 @@
 	export let newUserCardVisible = false;
 	// The Form used for validating input
 	let newUserForm: HTMLFormElement;
+	let busy = false;
 
 	function close() {
+		if (busy) return;
 		newUserCardVisible = false;
 		newUserName = '';
 	}
@@ -23,6 +25,7 @@
 
 	function newUserAction(): void {
 		if (newUserForm.reportValidity()) {
+			busy = true;
 			newUser(newUserName)
 				.then((response) => {
 					close();
@@ -31,6 +34,9 @@
 				})
 				.catch((error) => {
 					$alertStore = error;
+				})
+				.finally(() => {
+					busy = false;
 				});
 		} else {
 			$alertStore = translate('common.invalidName');
@@ -50,8 +56,13 @@
 				<input bind:value={newUserName} class="input input-bordered w-full lowercase" required pattern="[a-zA-Z0-9\-\.]+" placeholder={$t('common.name')} />
 			</form>
 			<div class="modal-action">
-				<button type="button" class="btn btn-sm" on:click={close}>{$t('common.cancel')}</button>
-				<button type="button" class="btn btn-sm btn-primary capitalize" on:click={newUserAction}>{$t('users.newUser')}</button>
+				<button type="button" class="btn btn-sm" on:click={close} disabled={busy}>{$t('common.cancel')}</button>
+				<button type="button" class="btn btn-sm btn-primary capitalize" on:click={newUserAction} disabled={busy}>
+					{#if busy}
+						<span class="loading loading-spinner loading-xs"></span>
+					{/if}
+					{$t('users.newUser')}
+				</button>
 			</div>
 		</div>
 	</div>

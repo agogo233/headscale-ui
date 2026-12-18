@@ -17,7 +17,7 @@
 	$: devicesActive = $page.url.pathname.endsWith('/devices.html');
 	$: settingsActive = $page.url.pathname.endsWith('/settings.html');
 
-	onMount(async () => {
+	onMount(() => {
 		// get the navbar state from the local store
 		navExpanded = writable(localStorage.getItem('navExpanded') || '');
 
@@ -33,7 +33,19 @@
 				$navExpanded = 'collapsed';
 			}
 		}
+
+		// follow window resizes: a narrow window collapses, a wide one expands,
+		// so turning a phone sideways re-adapts the nav
+		const onResize = () => {
+			$navExpanded = window.innerWidth >= 640 ? 'expanded' : 'collapsed';
+		};
+		window.addEventListener('resize', onResize);
+
 		componentLoaded = true;
+
+		return () => {
+			window.removeEventListener('resize', onResize);
+		};
 	});
 </script>
 

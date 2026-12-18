@@ -5,6 +5,7 @@
 	import PreauthKeys from '$lib/users/UserCard/PreAuthKeys.svelte';
 	import { User } from '$lib/common/classes';
 	import { userStore } from '$lib/common/stores';
+	import { formatDateTime } from '$lib/common/time';
 	import { t } from '$lib/i18n';
 
 	// function for refreshing users from parent
@@ -14,14 +15,25 @@
 
 <div in:fade|global class="card-primary bg-base-200">
 	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div on:keypress on:click={() => (cardExpanded = !cardExpanded)} class="flex justify-between">
+	<div
+		on:click={() => (cardExpanded = !cardExpanded)}
+		on:keydown={(e) => {
+			if (e.key === 'Enter' || e.key === ' ') {
+				e.preventDefault();
+				cardExpanded = !cardExpanded;
+			}
+		}}
+		role="button"
+		tabindex="0"
+		class="flex justify-between"
+	>
 		<div>
 			<EditUser {user} />
 		</div>
 		<div>
 			<RemoveUser {user} />
 			<!-- chevron for expanding -->
-			<button>
+			<button type="button">
 				{#if !cardExpanded}
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -46,7 +58,7 @@
 						</tr>
 						<tr>
 							<th>{$t('users.creationDate')}</th>
-							<td>{new Date(user.createdAt)}</td>
+							<td>{formatDateTime(user.createdAt, $t('common.unknown'))}</td>
 						</tr>
 						{#key $userStore}
 							<PreauthKeys {user} />
