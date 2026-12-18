@@ -6,14 +6,15 @@
 	import { translate } from '$lib/i18n';
 
 	// parseApiError extracts a human-readable message from the backend error
-	// body. Huma validation errors (415/422) carry a generic detail
+	// body. The v1 API answers with a google.rpc.Status body ({code, message,
+	// details}), Huma validation errors (415/422) carry a generic detail
 	// ("validation failed") with the real reason in errors[0].message, so that
 	// sentinel is unwrapped. Non-JSON bodies (proxy error pages) fall back to
 	// the raw text instead of throwing a SyntaxError.
 	function parseApiError(text: string): string {
 		try {
 			const parsed = JSON.parse(text);
-			let detail = parsed?.detail || parsed?.title;
+			let detail = parsed?.detail || parsed?.title || parsed?.message;
 			if (detail === 'validation failed') {
 				detail = parsed?.errors?.[0]?.message || detail;
 			}
